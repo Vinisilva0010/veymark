@@ -41,6 +41,14 @@ export default function ProvisionPage() {
   const [batch, setBatch] = useState("");
   const [shiftLocked, setShiftLocked] = useState(false);
 
+  // Starts empty, and the run cannot start until it is chosen. A selector
+  // pre-set to "surface" would let an operator seal a case across its opening
+  // and record a surface tag without ever thinking about it — which is the
+  // silent default this whole layer exists to prevent.
+  const [sealPosition, setSealPosition] = useState<
+    "" | "surface" | "across_opening"
+  >("");
+
   const [chipUid, setChipUid] = useState("");
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [busy, setBusy] = useState(false);
@@ -82,7 +90,7 @@ export default function ProvisionPage() {
       const response = await fetch("/api/provision", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ productId, chipUid, batch }),
+        body: JSON.stringify({ productId, chipUid, batch, sealPosition }),
       });
 
       const data = await response.json().catch(() => ({}));
@@ -201,9 +209,34 @@ export default function ProvisionPage() {
               />
             </label>
 
+            <label className="vm-field">
+              <span className="vm-label">Where the tag goes</span>
+              <p className="vm-hint">
+                On a sealed case like a battery the tag goes across the
+                opening, so opening the case tears the antenna and the part
+                stops answering. The buyer is told which of the two this part
+                has, so it is chosen here rather than assumed.
+              </p>
+              <select
+                value={sealPosition}
+                onChange={(e) =>
+                  setSealPosition(
+                    e.target.value as "" | "surface" | "across_opening"
+                  )
+                }
+                className="vm-input"
+              >
+                <option value="">Select where it goes</option>
+                <option value="surface">On the surface of the part</option>
+                <option value="across_opening">
+                  Across the opening — opening the part tears the tag
+                </option>
+              </select>
+            </label>
+
             <button
               type="button"
-              disabled={!productId || !batch.trim()}
+              disabled={!productId || !batch.trim() || !sealPosition}
               onClick={() => setShiftLocked(true)}
               className="vm-submit"
             >
@@ -218,7 +251,10 @@ export default function ProvisionPage() {
               <span className="vm-runlabel">Current run</span>
               <p className="vm-runvalue">
                 {products.find((p) => p.id === productId)?.model} · batch{" "}
-                {batch}
+                {batch} ·{" "}
+                {sealPosition === "across_opening"
+                  ? "across the opening"
+                  : "surface"}
               </p>
             </div>
             <button
