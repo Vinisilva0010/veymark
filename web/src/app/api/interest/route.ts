@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { requireUser } from "@/lib/session";
 import { recordInterest, listInterest } from "@backend/services/interest";
 import { verifyTurnstile } from "@backend/services/turnstile";
+import { notifyInterest } from "@backend/services/notify";
 
 /**
  * Manufacturers asking for access.
@@ -38,13 +39,24 @@ export async function POST(request: NextRequest) {
       problem: body.problem as string | undefined,
       sourceIp,
     });
-
-    return Response.json({ ok: true }, { status: 201 });
   } catch (err) {
     const message =
       err instanceof Error ? err.message : "Could not record that";
     return Response.json({ error: message }, { status: 400 });
   }
+
+  // Only after the row is saved. Awaited because a serverless function may
+  // stop as soon as it answers; notifyInterest never throws and waits at most
+  // a few seconds.
+  await notifyInterest({
+    kind: body.kind === "waitlist" ? "waitlist" : "manufacturer",
+    company: body.company,
+    contactName: body.contactName,
+    partsMade: body.partsMade,
+    problem: body.problem,
+  });
+
+  return Response.json({ ok: true }, { status: 201 });
 }
 
 export async function GET() {

@@ -156,7 +156,7 @@ dump alone cannot forge taps.
 
 ## Tests
 
-61 tests, most of them rejection cases.
+72 tests, most of them rejection cases.
 
 ```bash
 npx ts-node backend/tests/sun.test.ts              # SUN cryptography, 14
@@ -164,6 +164,7 @@ npx ts-node backend/tests/crypto.test.ts           # key encryption, tamper reje
 npx ts-node backend/tests/assembly.test.ts         # sealed assemblies, 17
 npx ts-node backend/tests/seal-position.test.ts    # seal position validation, 7
 npx ts-node backend/tests/catalog-assembly.test.ts # slot declarations, 12
+npx ts-node backend/tests/notify.test.ts           # access-form Telegram notice, 11
 anchor test --skip-deploy                          # on-chain program, 11
 ```
 
